@@ -152,17 +152,17 @@ vi.mock('@/lib/plugin-storage', () => ({
   },
 }));
 
-vi.mock('@/lib/email-sanitization', () => ({
+vi.mock('@/lib/email-sanitization', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()),
   sanitizeSignatureHtml: (v: string) => v,
   sanitizeEmailHtml: (v: string) => v,
   parseHtmlSafely: (html: string) => new DOMParser().parseFromString(html, 'text/html'),
 }));
 
-vi.mock('@/lib/reply-identity', () => ({
+vi.mock('@/lib/reply-identity', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()),
   resolveReplyFrom: () => null,
   findComposeIdentityId: () => null,
 }));
-vi.mock('@/lib/email-threading', () => ({
+vi.mock('@/lib/email-threading', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()),
   computeReplyThreadingHeaders: () => ({ inReplyTo: [], references: [] }),
 }));
 vi.mock('@/lib/signature-utils', async (importOriginal) => ({
@@ -172,11 +172,11 @@ vi.mock('@/lib/signature-utils', async (importOriginal) => ({
 }));
 vi.mock('@/lib/sub-addressing', () => ({ generateSubAddress: () => '' }));
 vi.mock('@/lib/debug', () => ({ debug: { error: () => {}, log: () => {}, warn: () => {} } }));
-vi.mock('@/components/email/quoted-html', () => ({
+vi.mock('@/components/email/quoted-html', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()),
   buildQuotedHtmlBlock: () => '',
   serializeEditorContent: () => '',
 }));
-vi.mock('@/lib/template-utils', () => ({ substitutePlaceholders: (s: string) => s }));
+vi.mock('@/lib/template-utils', async (importOriginal) => ({ ...(await importOriginal<Record<string, unknown>>()), substitutePlaceholders: (s: string) => s }));
 
 import { useAuthStore } from '@/stores/auth-store';
 
