@@ -1523,7 +1523,10 @@
       "skip": "Salta",
       "edit": "Modifica descrizione dell'immagine",
       "plain_text": "[Immagine: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Caricamento allegati…"
   },
   "upload_rate_limit": {
     "retry_in": "Troppi caricamenti. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",

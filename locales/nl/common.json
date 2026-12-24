@@ -1521,7 +1521,10 @@
       "skip": "Overslaan",
       "edit": "Beschrijving van de afbeelding bewerken",
       "plain_text": "[Afbeelding: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Bijlagen uploaden…"
   },
   "upload_rate_limit": {
     "retry_in": "Te veel uploads. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",

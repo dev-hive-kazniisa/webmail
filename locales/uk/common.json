@@ -1523,7 +1523,10 @@
       "skip": "Пропустити",
       "edit": "Змінити опис зображення",
       "plain_text": "[Зображення: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Завантаження вкладень…"
   },
   "upload_rate_limit": {
     "retry_in": "Забагато завантажень. Спробуйте ще раз через {minutes, plural, one {# хвилину} few {# хвилини} many {# хвилин} other {# хвилини}}.",

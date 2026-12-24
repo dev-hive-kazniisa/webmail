@@ -1521,7 +1521,10 @@
       "skip": "Omiteți",
       "edit": "Editați descrierea imaginii",
       "plain_text": "[Imagine: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Se încarcă atașamentele…"
   },
   "upload_rate_limit": {
     "retry_in": "Prea multe încărcări. Încercați din nou peste {minutes, plural, one {# minut} few {# minute} other {# de minute}}.",

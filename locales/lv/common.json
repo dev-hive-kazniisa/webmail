@@ -1520,7 +1520,10 @@
       "skip": "Izlaist",
       "edit": "Rediģēt attēla aprakstu",
       "plain_text": "[Attēls: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Notiek pielikumu augšupielāde…"
   },
   "upload_rate_limit": {
     "retry_in": "Pārāk daudz augšupielāžu. Mēģiniet vēlreiz pēc {minutes, plural, zero {# minūtēm} one {# minūtes} other {# minūtēm}}.",

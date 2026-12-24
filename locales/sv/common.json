@@ -1241,6 +1241,9 @@
   "email_composer": {
     "minimize": "Minimera",
     "maximize": "Helskärm",
+    "restore_size": "Återställ storlek",
+    "close": "Stäng",
+    "uploading_attachments": "Laddar upp bilagor…",
     "restore": "Återställ",
     "new_message": "Nytt meddelande",
     "signature_edit_hint": "Dubbelklicka för att redigera signaturen",

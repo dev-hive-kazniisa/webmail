@@ -1521,7 +1521,10 @@
       "skip": "スキップ",
       "edit": "画像の説明を編集",
       "plain_text": "[画像: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "添付ファイルをアップロード中…"
   },
   "upload_rate_limit": {
     "retry_in": "アップロードが多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",

@@ -79,6 +79,10 @@ export interface MailComposerProps {
   /** Puts a draft waiting under "Continue draft" behind the next one. */
   keepWaitingDraft: () => void;
   openInTab: () => { cancel: () => void; handOver: (state: ComposerDraftData) => Promise<boolean>; } | null;
+  /** KazNIISA compose modal: upload count for the minimized bar. */
+  onAttachmentUploadStateChange?: (uploadingCount: number) => void;
+  /** KazNIISA compose modal: the modal draws its own window controls. */
+  hideWindowButtons?: boolean;
 }
 
 /**
@@ -96,6 +100,7 @@ export function renderMailComposer(get: StoreGet, {
   refreshScheduledMetadata, revealComposer, scanReplyDrafts, selectedEmail, selectedMailbox, setActiveView,
   setComposerMode, setComposerPrefill, setComposerQuoteHeader, setComposerRemount, setPendingDraft,
   setShowComposer, showComposerRef, suppressComposerStateSaveSessionRef, viewingAccountId, carryToTab, hostGone, keepWaitingDraft, openInTab,
+  onAttachmentUploadStateChange, hideWindowButtons,
 }: MailComposerProps) {
   return (
     <ErrorBoundary
@@ -123,6 +128,8 @@ export function renderMailComposer(get: StoreGet, {
         initialFiles={composerInitialFiles}
         sessionKey={`inline-${composerSessionId}`}
         docked={composerHost === 'dock'}
+        onAttachmentUploadStateChange={onAttachmentUploadStateChange}
+        hideWindowButtons={hideWindowButtons}
         // The docked reply's kind menu: Forward opens a forward of the message it answers.
         onSwitchToForward={composerHost === 'dock' && composerSourceEmail ? () => {
           void (composerSourceEmail.id === selectedEmail?.id ? handleForward() : handleForward(composerSourceEmail));

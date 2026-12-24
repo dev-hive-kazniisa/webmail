@@ -1515,7 +1515,10 @@
       "skip": "رد شدن",
       "edit": "ویرایش توضیح تصویر",
       "plain_text": "[تصویر: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "در حال بارگذاری پیوست‌ها…"
   },
   "upload_rate_limit": {
     "retry_in": "تعداد بارگذاری‌ها بیش از حد است. {minutes, plural, one {# دقیقه} other {# دقیقه}} دیگر دوباره امتحان کنید.",

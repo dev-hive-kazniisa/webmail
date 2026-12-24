@@ -59,6 +59,18 @@ export function useComposerSession(isMobile: boolean, setActiveView: (view: 'lis
   showComposerRef.current = showComposer;
   const pendingDraftRef = useRef(pendingDraft);
   pendingDraftRef.current = pendingDraft;
+  // KazNIISA compose modal: the window state of the live composer. A new
+  // session always opens as a regular (neither minimized nor maximized) window.
+  const [composerMinimized, setComposerMinimized] = useState(false);
+  const [composerMaximized, setComposerMaximized] = useState(false);
+  // In-flight attachment uploads of the live composer (spinner in the
+  // minimized modal bar); reported by EmailComposer, reset per session.
+  const [composerUploadingCount, setComposerUploadingCount] = useState(0);
+  useEffect(() => {
+    setComposerMinimized(false);
+    setComposerMaximized(false);
+    setComposerUploadingCount(0);
+  }, [composerSessionId]);
   // The "Continue draft" bar's draft deleted another way (the list, a pop-out's
   // bin, the bin of a composer since replaced): the bar goes. Text the server
   // never had stays, as a draft to come. An open composer's draft is its own.
@@ -104,8 +116,12 @@ export function useComposerSession(isMobile: boolean, setActiveView: (view: 'lis
   // composer stays with its question, and this never settles: nothing opens.
   const closeOpenComposer = useCallback(() => new Promise<void>((resolve) => {
     const requestClose = composerRequestCloseRef.current;
-    if (showComposerRef.current && requestClose) requestClose(resolve);
-    else resolve();
+    if (showComposerRef.current && requestClose) {
+      // KazNIISA: a minimized compose modal is surfaced first so its
+      // "Save draft?" dialog is visible.
+      setComposerMinimized(false);
+      requestClose(resolve);
+    } else resolve();
   }), []);
 
   // Text under "Continue draft" the server doesn't have, before another message
@@ -196,6 +212,8 @@ export function useComposerSession(isMobile: boolean, setActiveView: (view: 'lis
     paneSession, setPaneSession,
     resumedReplySession, setResumedReplySession,
     showComposerRef,
+    composerMinimized, setComposerMinimized, composerMaximized, setComposerMaximized,
+    composerUploadingCount, setComposerUploadingCount,
     composerStaysHereRef, composerHereSessionRef,
     composerPrefill, setComposerPrefill,
     composerQuoteHeader, setComposerQuoteHeader,

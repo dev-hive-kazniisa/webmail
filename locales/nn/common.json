@@ -1241,6 +1241,9 @@
   "email_composer": {
     "minimize": "Minimer",
     "maximize": "Fullskjerm",
+    "restore_size": "Gjenopprett storleik",
+    "close": "Lukk",
+    "uploading_attachments": "Lastar opp vedlegg…",
     "restore": "Gjenopprett",
     "new_message": "Ny melding",
     "signature_edit_hint": "Dobbeltklikk for å redigere signaturen",

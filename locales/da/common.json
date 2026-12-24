@@ -1518,7 +1518,10 @@
       "skip": "Spring over",
       "edit": "Rediger billedbeskrivelse",
       "plain_text": "[Billede: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Uploader vedhæftede filer…"
   },
   "upload_rate_limit": {
     "retry_in": "For mange uploads. Prøv igen om {minutes, plural, one {# minut} other {# minutter}}.",

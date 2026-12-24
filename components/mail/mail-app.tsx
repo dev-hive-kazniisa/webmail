@@ -126,7 +126,8 @@ import { useStableHandlers } from "@/hooks/use-stable-handlers";
 // conversation and reply draft) used to draw the whole page once more for nothing.
 import { useQuietState } from "@/hooks/use-quiet-state";
 import { prefetchEmailContent, requestEmailContent } from "@/lib/email-prefetch";
-import { buildComposeTabTitle } from "@/lib/subject-prefix";
+import { buildComposeTabTitle, buildReplySubject, buildForwardSubject } from "@/lib/subject-prefix";
+import { ComposeModal } from "@/components/email/compose-modal";
 import { parseMailPath } from "@/lib/deep-links";
 import { initialLinkSearch, useLiteLinkSegments } from "@/hooks/use-lite-link-segments";
 import { useMinimisedComposerFlush } from "@/hooks/use-minimised-composer-flush";
@@ -439,6 +440,8 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     composerRemount, setComposerRemount, composerRemountRef, handedOffSource, setHandedOffSource,
     composerHostRef, dockedSession, setDockedSession, paneSession, setPaneSession,
     resumedReplySession, setResumedReplySession, showComposerRef, composerStaysHereRef, composerHereSessionRef,
+    composerMinimized, setComposerMinimized, composerMaximized, setComposerMaximized,
+    composerUploadingCount, setComposerUploadingCount,
     composerPrefill, setComposerPrefill, composerQuoteHeader, setComposerQuoteHeader,
     suppressComposerStateSaveSessionRef, composerInitialFiles, setComposerInitialFiles, composerRequestCloseRef,
     mvReplyPoppedOut, handleMvPopOut, closeOpenComposer, keepWaitingDraft, takeWaitingDraft, offerDraft,
@@ -779,7 +782,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     isMobile, isScheduledView, isUnifiedView, onDuty, rootRef: appRootRef, mailboxes, viewMailboxes, mvShell, openFailure,
     openMoveDialogFor, paneConversationView, searchFilters, searchQuery, selectedEmail, selectedEmailKeys,
     selectedMailbox, selectedRowEmails, setActiveView, setCursorOnly, setMobileSearchOpen, setOpenFailure,
-    setShowShortcutsModal, setSidebarOpen, showComposer, showCrossStarred, sidebarOpen, stepFrom,
+    setShowShortcutsModal, setSidebarOpen, showComposer: showComposer && !composerMinimized, showCrossStarred, sidebarOpen, stepFrom,
     unifiedRole, viewingAccountId,
     // Defined further down; called once the page has rendered, each as that render's.
     later: {
@@ -1906,6 +1909,9 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     && ((pendingDraft?.mode ?? composerMode) !== 'compose' || resumedReplySession === composerSessionId)
     && Boolean(selectedEmail);
   const floatingComposer = mvShell && showComposer && !isEmbedded && !mvInlineReply;
+  // Every other layout opens the composer in a centred modal window
+  // (ComposeModal) instead of the reading pane or a dock under the message.
+  const modalComposer = !mvShell && showComposer && !isEmbedded;
   // Elsewhere on a computer a reply or forward docks under the message it
   // answers, which stays readable above it, as in Gmail and Outlook. Not
   // for a draft being edited: that message is the draft itself, and not
@@ -1914,7 +1920,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
   // Decided as it opens and kept for the session: moving it would mount it
   // anew when the message goes away (another folder opened meanwhile) or
   // the setting changes while it is open.
-  const dockCandidate = !mvShell && !isMobile && showComposer && !floatingComposer
+  const dockCandidate = !mvShell && !isMobile && showComposer && !floatingComposer && !modalComposer
     && ((pendingDraft?.mode ?? composerMode) !== 'compose' || resumedReplySession === composerSessionId);
   const dockWanted = dockCandidate && Boolean(selectedEmail) && !selectedEmail?.keywords?.$draft;
   if (dockWanted && !replyUnderMessage && dockedSession !== composerSessionId && paneSession !== composerSessionId) {
@@ -1951,7 +1957,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
   // Below the list the reading pane only opens for a selection that is listed in it.
   const selectionListedBelow = selectionSummary
     && selectionTakesReader && isHorizontalMailLayout && selectedEmailKeys.size > 1;
-  const hasViewerContent = (showComposer && !floatingComposer) || Boolean(conversationThread) || selectionListedBelow
+  const hasViewerContent = (showComposer && !floatingComposer && !modalComposer) || Boolean(conversationThread) || selectionListedBelow
     || Boolean(selectedEmail && !(cursorList && cursorOnly) && !selectionTakesReader) || deepLinkPane !== null
     // The message that didn't open says so where it would have opened.
     || (isFocusedMailLayout && openFailure !== null && !cursorOnly && !isLoadingEmail);
@@ -1991,10 +1997,12 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     setCursorOnly(false);
     setOpenFailure(null);
 
-    // If composing, close the composer the way its X does: it keeps the
-    // draft and says so. Mountain View's compose window stays open while
-    // other mail is read, as Gmail's does. (#1229)
-    if (showComposer && !floatingComposer) {
+    // If composing, minimize the modal: the draft stays live (autosave and
+    // uploads keep running). Mountain View's compose window stays open while
+    // other mail is read, as Gmail's does (#1229).
+    if (modalComposer) {
+      if (!composerMinimized) setComposerMinimized(true);
+    } else if (showComposer && !floatingComposer) {
       const requestClose = composerRequestCloseRef.current;
       if (requestClose) requestClose();
       else setShowComposer(false);
@@ -2046,7 +2054,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     // Over a message on screen nothing is painted ahead: that one stays, and is the one every
     // action is on, until this one is in. The row is marked at once.
     const readerOnScreen = !cursorOnly && !selectionTakesReader && (!isMobile || activeView === "viewer")
-      && !(showComposer && composerHost === "pane");
+      && !(showComposer && !modalComposer && composerHost === "pane");
     const held = readerOnScreen && !opts?.cursor && !!previousEmail?.bodyValues && !!listEmail && 'receivedAt' in listEmail;
     if (held) {
       holdForOpenEmail(listEmail as Email);
@@ -2220,6 +2228,22 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     />
   );
 
+  // Title for the modal window / minimized bar. Static per session (doesn't
+  // live-track typing), the same approach as the Pro compose-tab title.
+  const composerModalTitle = (() => {
+    const effectiveMode = pendingDraft?.mode ?? composerMode;
+    const replySubject = composerSourceEmail?.subject?.trim() ?? '';
+    if (effectiveMode === 'reply' || effectiveMode === 'replyAll') {
+      const base = pendingDraft?.subject?.trim() || replySubject;
+      return base ? buildReplySubject(base, t('email_composer.prefix.reply')) : t('email_composer.reply');
+    }
+    if (effectiveMode === 'forward') {
+      const base = pendingDraft?.subject?.trim() || replySubject;
+      return base ? buildForwardSubject(base, t('email_composer.prefix.forward')) : t('email_composer.forward');
+    }
+    return pendingDraft?.subject?.trim() || t('email_composer.new_message');
+  })();
+
   // The composer, rendered in the reading pane - or, under Mountain View on
   // desktop, in a window docked over the list (see MvComposeWindow).
   const composerNode = renderMailComposer(emailStore.getState, {
@@ -2232,6 +2256,8 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     refreshScheduledMetadata, revealComposer, scanReplyDrafts, selectedEmail, selectedMailbox, setActiveView,
     setComposerMode, setComposerPrefill, setComposerQuoteHeader, setComposerRemount, setPendingDraft,
     setShowComposer, showComposerRef, suppressComposerStateSaveSessionRef, viewingAccountId, carryToTab, hostGone, keepWaitingDraft, openInTab,
+    onAttachmentUploadStateChange: setComposerUploadingCount,
+    hideWindowButtons: modalComposer,
   });
 
   return (
@@ -2265,7 +2291,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
           // changing the layout draws nothing anew.
           className={cn("flex-1 overflow-hidden", isWideMailLayout ? "grid grid-cols-[auto_auto_minmax(0,1fr)_auto]" : "flex")}
           data-mail-layout={isMobile ? undefined : mailLayout}
-          style={isWideMailLayout ? { gridTemplateRows: shouldHideHorizontalViewerPane || fullscreenReading ? "minmax(0,1fr)" : `${listPaneCssSize(emailListHeight, EMAIL_LIST_HEIGHT_MIN, showComposer ? COMPOSER_PANE_MIN_HEIGHT : READING_PANE_MIN_HEIGHT)} auto minmax(0,1fr)` } : undefined}
+          style={isWideMailLayout ? { gridTemplateRows: shouldHideHorizontalViewerPane || fullscreenReading ? "minmax(0,1fr)" : `${listPaneCssSize(emailListHeight, EMAIL_LIST_HEIGHT_MIN, showComposer && !modalComposer ? COMPOSER_PANE_MIN_HEIGHT : READING_PANE_MIN_HEIGHT)} auto minmax(0,1fr)` } : undefined}
         >
         {!isFolderTab && renderMailFolderColumn({
           accountMailboxes, accountSharedMailboxes, closeFolderDrawer, closeInlineApp, closeSidebarDrawer,
@@ -2329,7 +2355,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
               isMobile
                 ? undefined
                 : isHorizontalMailLayout
-                  ? (isWideMailLayout ? undefined : !shouldHideHorizontalViewerPane ? { height: listPaneCssSize(emailListHeight, EMAIL_LIST_HEIGHT_MIN, showComposer ? COMPOSER_PANE_MIN_HEIGHT : READING_PANE_MIN_HEIGHT) } : undefined)
+                  ? (isWideMailLayout ? undefined : !shouldHideHorizontalViewerPane ? { height: listPaneCssSize(emailListHeight, EMAIL_LIST_HEIGHT_MIN, showComposer && !modalComposer ? COMPOSER_PANE_MIN_HEIGHT : READING_PANE_MIN_HEIGHT) } : undefined)
                   : (!shouldCollapseListPane && !shouldHideViewerPane ? { width: listPaneCssSize(clampEmailListWidth(emailListWidth), EMAIL_LIST_MIN, READING_PANE_MIN_WIDTH) } : undefined)
             }
           >
@@ -2530,7 +2556,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
             {/* Inline Composer - shown in viewer pane.
                 In Pro/embedded mode the composer is hoisted into its own
                 Pro tab (see the effect below), so we never render it inline. */}
-            {(showComposer && !isEmbedded && !floatingComposer && !mvInlineReply && !dockedReply) ? composerNode : (
+            {(showComposer && !isEmbedded && !floatingComposer && !mvInlineReply && !dockedReply && !modalComposer) ? composerNode : (
             <>
             {!readerHidden && continueDraftBanner}
             {/* Mobile Conversation View - shown when thread is selected on mobile */}
@@ -2617,6 +2643,22 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
           setShowShortcutsModal, sharingMailbox, showAppsModal, showShortcutsModal, t,
         })}
         {floatingComposer && <MvComposeWindow>{composerNode}</MvComposeWindow>}
+        {/* Compose modal: centered window (mail.ru-style), minimizable. In
+            Pro/embedded mode the composer is hoisted into its own Pro tab. */}
+        {modalComposer && (
+          <ComposeModal
+            minimized={composerMinimized}
+            maximized={composerMaximized}
+            title={composerModalTitle}
+            uploadingCount={composerUploadingCount}
+            onMinimize={() => setComposerMinimized(true)}
+            onRestore={() => setComposerMinimized(false)}
+            onToggleMaximize={() => setComposerMaximized((m) => !m)}
+            onRequestClose={() => composerRequestCloseRef.current?.()}
+          >
+            {composerNode}
+          </ComposeModal>
+        )}
       </div>
     </DragDropProvider>
     </MailAskProvider>

@@ -1522,7 +1522,10 @@
       "skip": "Überspringen",
       "edit": "Bildbeschreibung bearbeiten",
       "plain_text": "[Bild: {alt}]"
-    }
+    },
+    "restore_size": "Restore size",
+    "close": "Close",
+    "uploading_attachments": "Anhänge werden hochgeladen…"
   },
   "upload_rate_limit": {
     "retry_in": "Zu viele Uploads. Versuchen Sie es in {minutes, plural, one {# Minute} other {# Minuten}} erneut.",
