@@ -1200,8 +1200,8 @@
   },
   "email_composer": {
     "select_from_directory": "בחירה מהספרייה",
-    "minimize": "מזעור",
-    "maximize": "מסך מלא",
+    "minimize": "מזער",
+    "maximize": "הגדל",
     "restore": "שחזור",
     "new_message": "הודעה חדשה",
     "signature_edit_hint": "לחץ לחיצה כפולה לעריכת החתימה",
@@ -1474,6 +1474,8 @@
     "send_guard_failed": "לא נשלח - תוסף שבודק הודעות לפני השליחה נכשל או לא הגיב.",
     "cut": "גזור",
     "copy": "העתק",
+    "restore_size": "שחזר גודל",
+    "close": "סגור",
     "recipient_remove_named": "הסרת {name}",
     "recipient_chip_hint": "Delete מסיר את הנמען, Enter פותח אפשרויות נוספות",
     "recipient_move_to": "העברה אל {field}",
@@ -1499,7 +1501,8 @@
       "skip": "דילוג",
       "edit": "עריכת תיאור התמונה",
       "plain_text": "[תמונה: {alt}]"
-    }
+    },
+    "uploading_attachments": "מעלה קבצים מצורפים…"
   },
   "upload_rate_limit": {
     "retry_in": "יותר מדי העלאות. נסו שוב בעוד {minutes, plural, one {דקה אחת} two {שתי דקות} other {# דקות}}.",

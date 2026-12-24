@@ -1256,8 +1256,8 @@
   },
   "email_composer": {
     "select_from_directory": "ディレクトリから選択",
-    "minimize": "最小化",
-    "maximize": "全画面表示",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
     "restore": "元に戻す",
     "new_message": "新規メッセージ",
     "signature_edit_hint": "ダブルクリックで署名を編集",
@@ -1532,6 +1532,8 @@
     "send_guard_failed": "送信されませんでした - 送信前にメッセージを確認するプラグインが失敗したか、応答しませんでした。",
     "cut": "切り取り",
     "copy": "コピー",
+    "restore_size": "Restore size",
+    "close": "Close",
     "recipient_remove_named": "{name} を削除",
     "recipient_chip_hint": "Delete キーで削除、Enter キーでその他のオプション",
     "recipient_move_to": "{field} に移動",
@@ -1557,7 +1559,8 @@
       "skip": "スキップ",
       "edit": "画像の説明を編集",
       "plain_text": "[画像: {alt}]"
-    }
+    },
+    "uploading_attachments": "添付ファイルをアップロード中…"
   },
   "upload_rate_limit": {
     "retry_in": "アップロードが多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",

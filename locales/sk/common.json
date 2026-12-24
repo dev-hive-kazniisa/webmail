@@ -1257,7 +1257,7 @@
   "email_composer": {
     "select_from_directory": "Vybrať z adresára",
     "minimize": "Minimalizovať",
-    "maximize": "Celá obrazovka",
+    "maximize": "Maximalizovať",
     "restore": "Obnoviť",
     "new_message": "Nová správa",
     "signature_edit_hint": "Dvojklikom upravíte podpis",
@@ -1531,6 +1531,8 @@
     "send_guard_failed": "Neodoslané - doplnok, ktorý kontroluje správy pred odoslaním, zlyhal alebo neodpovedal.",
     "cut": "Vystrihnúť",
     "copy": "Kopírovať",
+    "restore_size": "Obnoviť veľkosť",
+    "close": "Zavrieť",
     "recipient_remove_named": "Odstrániť {name}",
     "recipient_chip_hint": "Delete príjemcu odstráni, Enter otvorí ďalšie možnosti",
     "recipient_move_to": "Presunúť do {field}",
@@ -1556,7 +1558,8 @@
       "skip": "Preskočiť",
       "edit": "Upraviť popis obrázka",
       "plain_text": "[Obrázok: {alt}]"
-    }
+    },
+    "uploading_attachments": "Nahrávanie príloh…"
   },
   "upload_rate_limit": {
     "retry_in": "Príliš veľa nahrávaní. Skúste to znova o {minutes, plural, one {# minútu} few {# minúty} many {# minúty} other {# minút}}.",

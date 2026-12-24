@@ -1256,8 +1256,8 @@
   },
   "email_composer": {
     "select_from_directory": "Kiezen uit adresboek van de organisatie",
-    "minimize": "Minimaliseren",
-    "maximize": "Volledig scherm",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
     "restore": "Herstellen",
     "new_message": "Nieuw bericht",
     "signature_edit_hint": "Dubbelklik om de handtekening te bewerken",
@@ -1532,6 +1532,8 @@
     "send_guard_failed": "Niet verzonden - een plug-in die berichten controleert voor het verzenden is mislukt of reageerde niet.",
     "cut": "Knippen",
     "copy": "Kopiëren",
+    "restore_size": "Restore size",
+    "close": "Close",
     "recipient_remove_named": "{name} verwijderen",
     "recipient_chip_hint": "Delete verwijdert de ontvanger, Enter opent meer opties",
     "recipient_move_to": "Verplaatsen naar {field}",
@@ -1557,7 +1559,8 @@
       "skip": "Overslaan",
       "edit": "Beschrijving van de afbeelding bewerken",
       "plain_text": "[Afbeelding: {alt}]"
-    }
+    },
+    "uploading_attachments": "Bijlagen uploaden…"
   },
   "upload_rate_limit": {
     "retry_in": "Te veel uploads. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",

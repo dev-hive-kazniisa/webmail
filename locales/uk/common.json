@@ -1256,8 +1256,8 @@
   },
   "email_composer": {
     "select_from_directory": "Вибрати з довідника",
-    "minimize": "Згорнути",
-    "maximize": "На весь екран",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
     "restore": "Відновити",
     "new_message": "Нове повідомлення",
     "signature_edit_hint": "Двічі клацніть, щоб редагувати підпис",
@@ -1534,6 +1534,8 @@
     "send_guard_failed": "Не надіслано: плагін, що перевіряє листи перед надсиланням, завершився з помилкою або не відповів.",
     "cut": "Вирізати",
     "copy": "Копіювати",
+    "restore_size": "Restore size",
+    "close": "Close",
     "recipient_remove_named": "Прибрати {name}",
     "recipient_chip_hint": "Delete прибирає одержувача, Enter відкриває інші дії",
     "recipient_move_to": "Перемістити в {field}",
@@ -1559,7 +1561,8 @@
       "skip": "Пропустити",
       "edit": "Змінити опис зображення",
       "plain_text": "[Зображення: {alt}]"
-    }
+    },
+    "uploading_attachments": "Завантаження вкладень…"
   },
   "upload_rate_limit": {
     "retry_in": "Забагато завантажень. Спробуйте ще раз через {minutes, plural, one {# хвилину} few {# хвилини} many {# хвилин} other {# хвилини}}.",

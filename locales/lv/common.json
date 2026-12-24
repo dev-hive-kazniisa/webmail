@@ -1256,8 +1256,8 @@
   },
   "email_composer": {
     "select_from_directory": "Izvēlēties no kataloga",
-    "minimize": "Minimizēt",
-    "maximize": "Pilnekrāns",
+    "minimize": "Minimize",
+    "maximize": "Maximize",
     "restore": "Atjaunot",
     "new_message": "Jauns ziņojums",
     "signature_edit_hint": "Veiciet dubultklikšķi, lai rediģētu parakstu",
@@ -1531,6 +1531,8 @@
     "send_guard_failed": "Nav nosūtīts - spraudnis, kas pārbauda ziņojumus pirms sūtīšanas, neizdevās vai neatbildēja.",
     "cut": "Izgriezt",
     "copy": "Kopēt",
+    "restore_size": "Restore size",
+    "close": "Close",
     "recipient_remove_named": "Noņemt {name}",
     "recipient_chip_hint": "Delete to noņem, Enter atver citas iespējas",
     "recipient_move_to": "Pārvietot uz {field}",
@@ -1556,7 +1558,8 @@
       "skip": "Izlaist",
       "edit": "Rediģēt attēla aprakstu",
       "plain_text": "[Attēls: {alt}]"
-    }
+    },
+    "uploading_attachments": "Notiek pielikumu augšupielāde…"
   },
   "upload_rate_limit": {
     "retry_in": "Pārāk daudz augšupielāžu. Mēģiniet vēlreiz pēc {minutes, plural, zero {# minūtēm} one {# minūtes} other {# minūtēm}}.",

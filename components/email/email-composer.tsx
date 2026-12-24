@@ -374,6 +374,18 @@ export interface EmailComposerProps {
    */
   requestCloseRef?: React.MutableRefObject<((afterClose?: () => void) => void) | null>;
   /**
+   * Reports how many attachments are still uploading whenever that number
+   * changes. Lets the host surface an upload indicator while the composer
+   * itself is hidden (e.g. the minimized compose-modal bar).
+   */
+  onAttachmentUploadStateChange?: (uploadingCount: number) => void;
+  /**
+   * The host draws its own window controls over the end of the header (the
+   * KazNIISA compose modal): hide the composer's maximize / open-in-window /
+   * close on md+, keeping their room. Phones still show them.
+   */
+  hideWindowButtons?: boolean;
+  /**
    * `accountId`: the account the draft lives in, when not the own one (see
    * ComposerDraftData.draftAccountId). `localAccountId`: the login it was
    * saved through, as for onSend.
@@ -571,6 +583,8 @@ export function EmailComposer({
   onScheduledSendCreated,
   onClose,
   requestCloseRef,
+  onAttachmentUploadStateChange,
+  hideWindowButtons = false,
   onDiscardDraft,
   onSaveState,
   onRestoreDiscarded,
@@ -1801,6 +1815,30 @@ export function EmailComposer({
   // Keep a ref to current state for the unmount save
   const stateRef = useRef({ to: toStr, cc: ccStr, bcc: bccStr, subject, body, showCc, showBcc, selectedIdentityId, subAddressTag, fromOverrideEnabled, fromOverrideEmail, fromOverrideName, plainTextMode });
   stateRef.current = { to: toStr, cc: ccStr, bcc: bccStr, subject, body, showCc, showBcc, selectedIdentityId, subAddressTag, fromOverrideEnabled, fromOverrideEmail, fromOverrideName, plainTextMode };
+
+  // ── KazNIISA local patch: auto-fill the subject from attachment filenames ──
+  // When the user attaches files and hasn't typed their own subject yet, seed
+  // the Subject line with the comma-separated attachment names (e.g.
+  // "report-1.pdf, report-2.pdf"). We keep it in sync as attachments are added
+  // or removed, but stop the moment the user edits the subject themselves.
+  const autoSubjectRef = useRef<string>('');
+  const autoSubjectMountedRef = useRef(false);
+  useEffect(() => {
+    // Don't retroactively fill on first mount (e.g. reopening a draft that
+    // already carries attachments but a deliberately empty subject).
+    if (!autoSubjectMountedRef.current) {
+      autoSubjectMountedRef.current = true;
+      return;
+    }
+    const current = stateRef.current.subject;
+    // Only manage the subject while it's empty or still equal to what we last
+    // auto-filled (i.e. the user hasn't typed their own subject).
+    if (current !== '' && current !== autoSubjectRef.current) return;
+    const auto = attachments.map(a => a.name).filter(Boolean).join(', ');
+    if (auto === current) return;
+    autoSubjectRef.current = auto;
+    setSubject(auto);
+  }, [attachments]);
 
   // An empty snapshot: what the unmount save finds once the message was sent,
   // discarded or saved and closed.
@@ -3167,6 +3205,12 @@ export function EmailComposer({
   useEffect(() => {
     attachmentsRef.current = attachments;
   }, [attachments]);
+  // Report the in-flight upload count to the host (drives the spinner in the
+  // minimized compose-modal bar). Same-value re-calls are cheap: the host
+  // stores it in state and React bails out on identical values.
+  useEffect(() => {
+    onAttachmentUploadStateChange?.(attachments.filter(att => att.uploading).length);
+  }, [attachments, onAttachmentUploadStateChange]);
   const [isWaitingForUploads, setIsWaitingForUploads] = useState(false);
   // One token per Send click, alive until every wait and question before the
   // send is over (uploads, the policy fetch, the checks). Close, discard, a
@@ -3929,7 +3973,7 @@ export function EmailComposer({
 
   // The window buttons, before Discard and Send in the header row. With the right
   // panel open they end its head instead, at the far end of the composer.
-  const windowTools = (
+  const ownWindowTools = (
     <>
       {canMaximize && (
         <button
@@ -3946,10 +3990,22 @@ export function EmailComposer({
       {popOutButton(cn(phoneLayout ? "hidden md:grid" : "grid", "h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"), "w-4 h-4")}
     </>
   );
+  // KazNIISA compose modal: on md+ the modal draws its own minimize /
+  // maximize / close over the end of this header, so these are hidden there
+  // and a spacer of the overlay's width (3 × 32px + 2 × 4px) keeps Send and
+  // the rest of the row from sliding under it. Phones keep them: the modal's
+  // controls are desktop-only, and this Close is then the only one.
+  const phoneOnly = (node: React.ReactNode) => hideWindowButtons ? <div className="contents md:hidden">{node}</div> : node;
+  const windowControlsSpacer = hideWindowButtons
+    ? <div aria-hidden="true" className="hidden md:block w-[104px] shrink-0" data-testid="composer-window-controls-spacer" />
+    : null;
+  const windowTools = phoneOnly(ownWindowTools);
+  const closeAtEnd = !closeBesideControls ? composerCloseButton : null;
   const windowButtons = (
     <>
       {windowTools}
-      {!closeBesideControls && composerCloseButton}
+      {phoneOnly(closeAtEnd)}
+      {windowControlsSpacer}
     </>
   );
   const mvInlineButtons = mvWindow && (
@@ -4619,7 +4675,7 @@ export function EmailComposer({
       <div ref={setComposerHeader} className="@container/composer-head flex items-stretch md:h-14 border-b bg-background shrink-0" data-composer-header="" {...headerDropProps}>
         {panelHead('left', 'px-2')}
         <div className="flex-1 min-w-0 flex items-center gap-3 px-4 py-2 md:py-0">
-        {closeBesideControls && composerCloseButton}
+        {closeBesideControls && phoneOnly(composerCloseButton)}
         {/* A folded panel's Show button where the panel goes: the left one's at the start, the right one's before the window buttons. */}
         {leftPanelToggle && !pluginSidebars.phone && <div className="flex -ms-2">{leftPanelToggle}</div>}
         <div className="flex-auto min-w-0 flex items-center gap-3">
@@ -4632,7 +4688,8 @@ export function EmailComposer({
         {!rightPanelOpen && windowTools}
         {discardControl}
         {sendControl}
-        {!rightPanelOpen && !closeBesideControls && composerCloseButton}
+        {!rightPanelOpen && phoneOnly(closeAtEnd)}
+        {!rightPanelOpen && windowControlsSpacer}
         </div>
         {panelHead('right', 'ps-1.5 pe-4', windowButtons, 'gap-3')}
       </div>

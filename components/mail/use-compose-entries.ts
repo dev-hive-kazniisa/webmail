@@ -210,11 +210,13 @@ export function useComposeEntries(page: UseComposeEntriesOptions) {
     // that rescue must win over this request.
     const requestClose = composerRequestCloseRef.current;
     if (showComposer && requestClose) {
-      requestClose(() => applyMailtoDraft(pending, false));
+      // closeOpenComposer also surfaces a minimized compose modal (KazNIISA)
+      // so the save/discard dialog is visible; same afterClose semantics.
+      void closeOpenComposer().then(() => applyMailtoDraft(pending, false));
       return;
     }
     applyMailtoDraft(pending, showComposer);
-  }), [applyMailtoDraft, showComposer, withComposeGate, composerRequestCloseRef]);
+  }), [applyMailtoDraft, closeOpenComposer, showComposer, withComposeGate, composerRequestCloseRef]);
 
   const openMailtoDraft = useCallback(async (pending: DraftRequest): Promise<boolean> => {
     if (await openMailtoInWindow(pending)) return true;
