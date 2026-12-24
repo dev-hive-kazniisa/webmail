@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Maximize2, Minimize2, Minus, PenLine, X } from "@/components/icons";
+import { Loader2, Maximize2, Minimize2, Minus, Pencil, X } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -138,7 +138,7 @@ export function ComposeModal({
                 aria-hidden
               />
             ) : (
-              <PenLine className="w-4 h-4 text-primary shrink-0" />
+              <Pencil className="w-4 h-4 text-primary shrink-0" />
             )}
             <span className="min-w-0 flex flex-col items-start">
               <span className="text-sm max-w-[200px] truncate">{title}</span>
