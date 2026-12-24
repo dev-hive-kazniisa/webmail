@@ -1525,7 +1525,10 @@
       "skip": "Preskoči",
       "edit": "Uredi opis slike",
       "plain_text": "[Slika: {alt}]"
-    }
+    },
+    "restore_size": "Obnovi velikost",
+    "close": "Zapri",
+    "uploading_attachments": "Nalaganje prilog…"
   },
   "upload_rate_limit": {
     "retry_in": "Preveč nalaganj. Poskusite znova čez {minutes, plural, one {# minuto} two {# minuti} few {# minute} other {# minut}}.",
