@@ -1257,7 +1257,10 @@
   "email_composer": {
     "select_from_directory": "Izberi iz imenika",
     "minimize": "Pomanjšaj",
-    "maximize": "Celozaslonski način",
+    "maximize": "Razširi",
+    "restore_size": "Obnovi velikost",
+    "close": "Zapri",
+    "uploading_attachments": "Nalaganje prilog…",
     "restore": "Obnovi",
     "new_message": "Novo sporočilo",
     "signature_edit_hint": "Dvokliknite za urejanje podpisa",

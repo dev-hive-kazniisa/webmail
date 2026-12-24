@@ -4,7 +4,7 @@ import { Loader2, Maximize2, Minimize2, Minus, PenLine, X } from "@/components/i
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 interface ComposeModalProps {
   minimized: boolean;
