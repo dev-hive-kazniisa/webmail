@@ -546,18 +546,21 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         )}
 
         {showsPdf && (
-          <PdfView
-            pdf={pdf}
-            blob={pdfBlob}
-            name={name}
-            linksOff={linksOff}
-            subject={policyAccount}
-            downloadsOff={downloadsOff}
-            instead={[
-              ...(downloadsOff ? [] : [{ label: t("download"), onClick: download }]),
-              ...(openInNewTab ? [{ label: t("open_in_new_tab"), onClick: openInNewTab }] : []),
-            ]}
-          />
+          // KazNIISA: on a computer a PDF over the page is a sheet on the dimmed page, as before 1.26, not the whole of it.
+          <div className={cn("relative h-full w-full", !inPane && "md:h-[calc(100%-2rem)] md:w-[calc(100%-2rem)] md:max-w-5xl md:overflow-hidden md:rounded-lg")}>
+            <PdfView
+              pdf={pdf}
+              blob={pdfBlob}
+              name={name}
+              linksOff={linksOff}
+              subject={policyAccount}
+              downloadsOff={downloadsOff}
+              instead={[
+                ...(downloadsOff ? [] : [{ label: t("download"), onClick: download }]),
+                ...(openInNewTab ? [{ label: t("open_in_new_tab"), onClick: openInNewTab }] : []),
+              ]}
+            />
+          </div>
         )}
 
         {!loading && !error && fileType === "audio" && objectUrl && (
